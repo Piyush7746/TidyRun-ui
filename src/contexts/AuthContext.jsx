@@ -1,12 +1,14 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const supabase = useMemo(() => createClient(), []);
+    const queryClient = useQueryClient();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -16,11 +18,13 @@ export function AuthProvider({ children }) {
             setLoading(false);
         });
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             setUser(session?.user ?? null);
+            // Never show one user's cached data to the next user
+            if (event === 'SIGNED_OUT') queryClient.clear();
         });
         return () => subscription.unsubscribe();
-    }, [supabase]);
+    }, [supabase, queryClient]);
 
     const value = {
         user,

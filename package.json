@@ -12,23 +12,25 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@apollo/client": "^4.3.8",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.4",
     "date-fns": "^4.4.0",
     "graphql": "^16.15.0",
+    "graphql-request": "^7.4.0",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "^3.11.3",
-    "rxjs": "^7.8.2",
     "socket.io-client": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tanstack/eslint-plugin-query": "^5.108.4",
+    "@tanstack/react-query-devtools": "^5.108.4",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",

@@ -1,14 +1,13 @@
 'use client';
 
-import { useQuery } from '@apollo/client/react';
 import { useAuth } from '@/contexts/AuthContext';
-import { MY_PROFILE } from '@/graphql/profile';
+import { useMyProfile } from '@/hooks/useProfile';
 
 export default function DashboardPage() {
     const { signOut } = useAuth();
-    const { data, loading, error } = useQuery(MY_PROFILE);
+    const { data, isPending, error } = useMyProfile();
 
-    if (loading) return <main className="p-8">Loading…</main>;
+    if (isPending) return <main className="p-8">Loading…</main>;
 
     return (
         <main className="flex flex-col gap-4 p-8">
