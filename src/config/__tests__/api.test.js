@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { API_URL } from '@/config/api';
+import { GRAPHQL_URL, API_BASE_URL } from '@/config/api';
 
-describe('API_URL', () => {
-    it('ends with /api', () => {
-        expect(API_URL.endsWith('/api')).toBe(true);
+describe('api config', () => {
+    it('points at the /graphql endpoint', () => {
+        expect(GRAPHQL_URL.endsWith('/graphql')).toBe(true);
+        expect(API_BASE_URL.endsWith('/graphql')).toBe(false);
     });
 });

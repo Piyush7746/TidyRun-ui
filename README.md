@@ -1,6 +1,6 @@
 # TidyRun UI
 
-Next.js (App Router) + React frontend for TidyRun, using Supabase for auth.
+Next.js (App Router) + React frontend for TidyRun. Supabase for auth, Apollo Client for the GraphQL API.
 
 ## Setup
 
@@ -23,5 +23,6 @@ npm run dev                  # http://localhost:3000
 - `src/proxy.js` refreshes the Supabase session and guards `/dashboard` (Next 16 renamed middleware to proxy)
 - `src/lib/supabase` browser and server Supabase clients
 - `src/contexts/AuthContext.jsx` auth state + `useAuth()`
-- `src/backend/apiUtils.js` `apiRequest()` for calls to TidyRun-API with the user's token
-- `src/config/api.js` API base URL
+- `src/lib/apollo` Apollo Client (attaches the Supabase token) + `ApolloWrapper` provider
+- `src/graphql` GraphQL queries and mutations (`gql` documents)
+- `src/config/api.js` GraphQL endpoint URL

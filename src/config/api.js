@@ -1,7 +1,8 @@
-const rawUrl = process.env.NEXT_PUBLIC_API_URL;
-const devUrl = 'http://localhost:3001/api';
-const prodUrl = '/api'; // set NEXT_PUBLIC_API_URL in production
+const rawUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const baseUrl = rawUrl.replace(/\/+$/, '');
 
-export const API_URL = rawUrl
-    ? (rawUrl.endsWith('/api') ? rawUrl : `${rawUrl}/api`)
-    : (process.env.NODE_ENV === 'development' ? devUrl : prodUrl);
+// TidyRun-API GraphQL endpoint
+export const GRAPHQL_URL = baseUrl.endsWith('/graphql') ? baseUrl : `${baseUrl}/graphql`;
+
+// Base URL for Socket.IO and plain REST endpoints (e.g. /health)
+export const API_BASE_URL = GRAPHQL_URL.replace(/\/graphql$/, '');
