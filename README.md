@@ -83,3 +83,13 @@ Pages: `/login`, `/signup`, `/dashboard`, `/profile` (with inline edit form), `/
 Tests: `npm test` (unit + component), `npm run test:e2e` (Playwright). The signed-in e2e test runs when
 `E2E_EMAIL` and `E2E_PASSWORD` are set.
 
+## Deployment (Vercel)
+
+Production: https://tidyrun-ui.vercel.app — talks to https://tidyrun-api.vercel.app.
+
+- Production env vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public by design; protected by row-level security) and
+  `NEXT_PUBLIC_REALTIME_ENABLED=false` (the serverless API can't hold sockets open).
+- Deploy: `npx vercel deploy --prod`.
+- Test a deployment: `E2E_BASE_URL=https://tidyrun-ui.vercel.app npm run test:e2e`.
+
