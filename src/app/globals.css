@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
+/* TidyRun design tokens (from the client demo) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f6f7;
+  --foreground: #15191e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ink: #15191e;
+  --color-mute: #5b6470;
+  --color-faint: #8a929c;
+  --color-line: #e3e6ea;
+  --color-line-strong: #d5d9de;
+  --color-canvas: #f5f6f7;
+  --color-panel: #f0f2f4;
+  --color-accent: oklch(0.5 0.14 250);
+  --color-accent-dark: oklch(0.42 0.14 250);
+  --color-accent-soft: oklch(0.96 0.025 250);
+  --color-success: oklch(0.45 0.13 155);
+  --color-success-soft: oklch(0.96 0.03 155);
+  --color-success-line: oklch(0.85 0.06 155);
+  --color-warn: oklch(0.45 0.13 60);
+  --color-warn-soft: oklch(0.95 0.05 60);
+  --color-danger: oklch(0.5 0.17 30);
+  --color-danger-strong: oklch(0.58 0.17 30);
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Striped placeholder behind images / missing photos */
+.placeholder-stripes {
+  background: repeating-linear-gradient(45deg, #e7eaee 0 10px, #eef0f3 10px 20px);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
 }

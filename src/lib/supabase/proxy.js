@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { PROTECTED_PATHS } from '@/constants';
 
 // Refreshes the Supabase auth session cookie on every matched request.
 export async function updateSession(request) {
@@ -25,12 +26,23 @@ export async function updateSession(request) {
     });
 
     const { data: { user } } = await supabase.auth.getUser();
+    const { pathname, search } = request.nextUrl;
 
-    // Optimistic redirect for protected routes
-    if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
+    // Optimistic redirect for protected routes (the API still enforces auth on every call)
+    if (!user && PROTECTED_PATHS.some((re) => re.test(pathname))) {
+        // Booking visitors are usually new, so they land on sign-up instead of sign-in
         const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = '/login';
+        loginUrl.pathname = pathname.startsWith('/book/') ? '/signup' : '/login';
+        loginUrl.search = '';
+        loginUrl.searchParams.set('next', pathname + search);
         return NextResponse.redirect(loginUrl);
+    }
+
+    // Signed-in visitors get their dashboard instead of the marketing landing page
+    if (user && pathname === '/') {
+        const home = request.nextUrl.clone();
+        home.pathname = '/dashboard';
+        return NextResponse.redirect(home);
     }
 
     return response;

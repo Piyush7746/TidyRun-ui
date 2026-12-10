@@ -1,28 +1,37 @@
-'use client';
+import { Suspense } from 'react';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
+import { LoadingBlock } from '@/components/ui';
+import { serverGql } from '@/lib/graphql/server';
+import { getServices } from '@/lib/catalog';
+import { queryKeys } from '@/lib/react-query/queryKeys';
+import { MY_PROFILE } from '@/graphql/profile';
+import { MY_BOOKINGS, REBOOK_DUE } from '@/graphql/bookings';
+import { DashboardScreen } from './DashboardScreen';
 
-import { useAuth } from '@/contexts/AuthContext';
-import { useMyProfile } from '@/hooks/useProfile';
+export const metadata = { title: 'Home' };
+
+// Rendered per request on the server: reads the session cookie, prefetches the
+// signed-in user's data with the same query keys the client hooks use, and hands it
+// to TanStack Query via HydrationBoundary (no loading flash, no double fetch).
+async function DashboardData() {
+    const queryClient = new QueryClient();
+    const [services] = await Promise.all([
+        getServices(),
+        queryClient.prefetchQuery({ queryKey: queryKeys.profile.me(), queryFn: () => serverGql(MY_PROFILE) }),
+        queryClient.prefetchQuery({ queryKey: queryKeys.bookings.rebookDue(), queryFn: () => serverGql(REBOOK_DUE).then((d) => d.rebookDue) }),
+        queryClient.prefetchQuery({ queryKey: queryKeys.bookings.list('CONFIRMED'), queryFn: () => serverGql(MY_BOOKINGS, { status: 'CONFIRMED' }).then((d) => d.myBookings) }),
+    ]);
+    return (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <DashboardScreen services={services} />
+        </HydrationBoundary>
+    );
+}
 
 export default function DashboardPage() {
-    const { signOut } = useAuth();
-    const { data, isPending, error } = useMyProfile();
-
-    if (isPending) return <main className="p-8">Loading…</main>;
-
     return (
-        <main className="flex flex-col gap-4 p-8">
-            <h1 className="text-2xl font-semibold">Dashboard</h1>
-            {error ? (
-                <p className="text-red-600">Could not load profile: {error.message}</p>
-            ) : (
-                <p>
-                    Signed in as {data?.me?.email}
-                    {data?.myProfile?.fullName ? ` (${data.myProfile.fullName})` : ''}
-                </p>
-            )}
-            <button className="w-fit rounded-md border px-4 py-2" onClick={() => signOut()}>
-                Sign out
-            </button>
-        </main>
+        <Suspense fallback={<LoadingBlock label="Loading your dashboard…" />}>
+            <DashboardData />
+        </Suspense>
     );
 }
